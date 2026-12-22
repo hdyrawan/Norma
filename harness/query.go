@@ -6,6 +6,7 @@ import (
 	"iter"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -227,11 +228,14 @@ type loop struct {
 	// stays on ctx — streams are never cut mid-flight). Derived from ctx, so a parent
 	// cancellation (pause/kill/shutdown) still cancels it. Swapped to ctx once the
 	// wrap-up phase begins, so settlement tools run live, bounded only by settleMaxTurns.
-	toolCtx context.Context
-	in      QueryInput
-	deps    QueryDeps
-	yield   func(Event, error) bool
-	sem     chan struct{} // bounds concurrent tool execution
+	// Guarded by toolCtxMu because tool goroutines read it while the loop swaps it
+	// when entering settlement (portkey local patch for the MaxDuration race).
+	toolCtxMu sync.RWMutex
+	toolCtx   context.Context
+	in        QueryInput
+	deps      QueryDeps
+	yield     func(Event, error) bool
+	sem       chan struct{} // bounds concurrent tool execution
 
 	messages        []llm.Message
 	usage           llm.Usage
@@ -365,6 +369,18 @@ func (l *loop) maxTokens() int {
 	return 32768
 }
 
+func (l *loop) getToolCtx() context.Context {
+	l.toolCtxMu.RLock()
+	defer l.toolCtxMu.RUnlock()
+	return l.toolCtx
+}
+
+func (l *loop) setToolCtx(ctx context.Context) {
+	l.toolCtxMu.Lock()
+	l.toolCtx = ctx
+	l.toolCtxMu.Unlock()
+}
+
 func (l *loop) run() {
 	var schemas []llm.ToolSchema
 	if l.in.Tools != nil {
@@ -382,10 +398,12 @@ func (l *loop) run() {
 	// budget is interrupted mid-flight (rather than the run only noticing at the next
 	// turn boundary, which a hung tool never reaches). On interrupt the loop enters the
 	// wrap-up phase on the live parent ctx instead of aborting — see the tools branch.
-	l.toolCtx = l.ctx
+	l.setToolCtx(l.ctx)
 	if l.in.MaxDuration > 0 {
 		var stopTool context.CancelFunc
-		l.toolCtx, stopTool = context.WithDeadline(l.ctx, l.startTime.Add(l.in.MaxDuration))
+		toolCtx, stop := context.WithDeadline(l.ctx, l.startTime.Add(l.in.MaxDuration))
+		stopTool = stop
+		l.setToolCtx(toolCtx)
 		defer stopTool()
 	}
 	iterations := 0
@@ -537,7 +555,7 @@ func (l *loop) run() {
 				return
 			}
 			if l.beginSettlement(ReasonTimeout, &schemas) {
-				l.toolCtx = l.ctx // wrap-up tools run live, bounded only by settleMaxTurns
+				l.setToolCtx(l.ctx) // wrap-up tools run live, bounded only by settleMaxTurns
 				l.lastContinue = ContinueNextTurn
 				continue
 			}
