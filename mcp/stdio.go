@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -30,6 +31,9 @@ func (s *stdioCloser) Close() error {
 // env holds extra environment variables (e.g. API tokens an MCP server needs)
 // applied on top of the parent process environment; pass nil for none.
 func NewStdioClient(ctx context.Context, server, command string, env map[string]string, args ...string) (*Client, error) {
+	if command == "" {
+		return nil, fmt.Errorf("mcp: NewStdioClient: command must not be empty")
+	}
 	cmd := exec.Command(command, args...)
 	if len(env) > 0 {
 		cmd.Env = os.Environ()

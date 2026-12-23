@@ -17,6 +17,13 @@ import (
 // catastrophicBash matches a small set of irreversibly destructive commands
 // that are hard-denied regardless of mode (NFR-10). This is a safety floor, not
 // a full sandbox — hosts should still gate Bash via CanUseTool.
+//
+// SECURITY NOTE: Shell commands from the LLM are passed verbatim to exec.Command
+// with no further sanitization. A prompt-injection via a crafted tool result,
+// memory file, or skill body could cause the LLM to emit an arbitrary shell
+// command. The only mitigations here are the patterns below + the CanUseTool
+// callback. By design for a general-purpose agent SDK; hardening is host's
+// responsibility.
 var catastrophicBash = []*regexp.Regexp{
 	regexp.MustCompile(`\brm\s+(-[a-zA-Z]*\s+)*-[a-zA-Z]*[rf][a-zA-Z]*\s+(-[a-zA-Z]+\s+)*/(\s|$)`), // rm -rf /
 	regexp.MustCompile(`:\s*\(\s*\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;`),                               // fork bomb

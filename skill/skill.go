@@ -2,6 +2,11 @@
 // the agent can invoke on demand. The format follows the agentskills.io open
 // standard — a SKILL.md with YAML frontmatter (name, description, and optional
 // license/compatibility fields) followed by Markdown instructions.
+//
+// SECURITY NOTE: Skill bodies are injected verbatim into the LLM's context window
+// as standing guidance. A malicious or compromised SKILL.md can contain adversarial
+// instructions (prompt injection). By design — treat third-party skills as untrusted
+// and review their content before loading.
 package skill
 
 import (

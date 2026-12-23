@@ -102,6 +102,12 @@ func spillOutput(dir, s string) (string, error) {
 }
 
 // resolvePath joins a relative path against the working directory.
+//
+// SECURITY NOTE: Absolute paths are passed through unchanged — there is no
+// WorkingDir boundary enforcement. The LLM can reach any path the process can
+// access (e.g. /etc/passwd). By design for a general-purpose agent SDK.
+// Hosts that need a path sandbox must enforce it in their CanUseTool callback
+// by checking that the resolved path starts with an allowed root.
 func resolvePath(tc *ToolContext, p string) string {
 	if filepath.IsAbs(p) || tc == nil || tc.WorkingDir == "" {
 		return p
