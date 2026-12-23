@@ -78,3 +78,5 @@ func DefaultTools() []CoreTool {
 //	tool.NewArchiveExtract()  — Extract zip/tar.gz/tar.bz2 archives
 //	tool.NewProcessManager()  — Start/stop/signal/status background processes
 //	tool.NewEnvRead()         — Read specific environment variables by name
+//	tool.NewYAMLQuery()       — jq-style queries on YAML files or inline YAML (pure Go, no yq binary)
+//	tool.NewWebhookListen()   — Ephemeral HTTP listener, capture one inbound request or timeout
