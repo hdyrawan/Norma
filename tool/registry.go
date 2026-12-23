@@ -65,3 +65,16 @@ func DefaultTools() []CoreTool {
 		NewSleep(),
 	}
 }
+
+// Opt-in tools — not in DefaultTools; add to your agent's tool list as needed:
+//
+//	tool.NewHttpRequest()     — HTTP requests with browser UA presets
+//	tool.NewDnsResolve()      — DNS record lookup without dig/nslookup
+//	tool.NewPortScan()        — TCP connect scan without raw sockets
+//	tool.NewCertInspect()     — TLS certificate chain inspection
+//	tool.NewDiffApply()       — Apply unified diffs (more robust than Edit for large files)
+//	tool.NewJsonQuery()       — jq-style JSON queries (pure Go, auto-allowed)
+//	tool.NewSQLite()          — Query/exec SQLite databases (pure Go, no CGO)
+//	tool.NewArchiveExtract()  — Extract zip/tar.gz/tar.bz2 archives
+//	tool.NewProcessManager()  — Start/stop/signal/status background processes
+//	tool.NewEnvRead()         — Read specific environment variables by name
