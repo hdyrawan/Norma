@@ -80,3 +80,4 @@ func DefaultTools() []CoreTool {
 //	tool.NewEnvRead()         — Read specific environment variables by name
 //	tool.NewYAMLQuery()       — jq-style queries on YAML files or inline YAML (pure Go, no yq binary)
 //	tool.NewWebhookListen()   — Ephemeral HTTP listener, capture one inbound request or timeout
+//	tool.NewBinaryInspect()   — Detect ELF/PE/Mach-O/ZIP/PDF via magic bytes, extract format metadata (pure stdlib)
