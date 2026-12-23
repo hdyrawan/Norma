@@ -81,3 +81,4 @@ func DefaultTools() []CoreTool {
 //	tool.NewYAMLQuery()       — jq-style queries on YAML files or inline YAML (pure Go, no yq binary)
 //	tool.NewWebhookListen()   — Ephemeral HTTP listener, capture one inbound request or timeout
 //	tool.NewBinaryInspect()   — Detect ELF/PE/Mach-O/ZIP/PDF via magic bytes, extract format metadata (pure stdlib)
+//	tool.NewWebFetch(tool.WebFetchConfig{}) — Fetch URL, return Markdown (HTML stripped); Chrome UA, proxy/CA support, 2MB cap
