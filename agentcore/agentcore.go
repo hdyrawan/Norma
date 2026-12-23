@@ -451,7 +451,8 @@ type hookFirer interface {
 // Prompt appends a user message and streams the agent loop to completion. The
 // final event is KindResult; Session state is updated when the consumer reaches
 // it (FR-07.3).
-func (s *Session) Prompt(ctx context.Context, input string) iter.Seq2[harness.Event, error] {
+func (s *Session) Prompt(ctx context.Context, input string, opts ...PromptOption) iter.Seq2[harness.Event, error] {
+	override := applyPromptOptions(opts)
 	// Auto-inject memories relevant to this prompt (Phase 4).
 	if s.opts.Memory != nil && s.opts.Memory.AutoInject && s.opts.Memory.Store != nil {
 		max := s.opts.Memory.MaxInject
@@ -529,6 +530,12 @@ func (s *Session) Prompt(ctx context.Context, input string) iter.Seq2[harness.Ev
 		TokenBudget:        s.opts.TokenBudget,
 		EscalateMaxTokens:  s.opts.EscalateMaxTokens,
 		NonStreaming:       s.opts.NonStreaming,
+	}
+	if override.maxTokens > 0 {
+		in.MaxTokens = override.maxTokens
+	}
+	if override.temperature != nil {
+		in.Temperature = override.temperature
 	}
 	if s.writer != nil {
 		in.Recorder = s.writer
